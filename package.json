@@ -1,0 +1,85 @@
+{
+  "name": "@slideng/sdk",
+  "version": "1.0.0-rc.1",
+  "description": "JavaScript/TypeScript SDK for Slide (slide.com.ng) audio and video meetings. Browser and Node.js.",
+  "license": "Apache-2.0",
+  "homepage": "https://slide.com.ng",
+  "publishConfig": {
+  "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/slideng/slide-sdk-js.git"
+  },
+  "bugs": {
+    "url": "https://github.com/slideng/slide-sdk-js/issues"
+  },
+  "keywords": [
+    "webrtc",
+    "meetings",
+    "video",
+    "audio",
+    "slide",
+    "conferencing"
+  ],
+  "type": "module",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    },
+    "./node": {
+      "import": {
+        "types": "./dist/node.d.ts",
+        "default": "./dist/node.js"
+      },
+      "require": {
+        "types": "./dist/node.d.cts",
+        "default": "./dist/node.cjs"
+      }
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "sideEffects": false,
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "build": "tsup && node scripts/dom-ref.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "npm run build && node --test test/*.test.mjs",
+    "prepublishOnly": "npm run typecheck && npm test"
+  },
+  "dependencies": {
+    "socket.io-client": "^4.8.4"
+  },
+  "peerDependencies": {
+    "@roamhq/wrtc": ">=0.8.0"
+  },
+  "peerDependenciesMeta": {
+    "@roamhq/wrtc": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@roamhq/wrtc": "^0.10.0",
+    "@types/node": "^26.6.12",
+    "socket.io": "^4.8.4",
+    "tsup": "^9.0.0",
+    "typescript": "^5.9.3"
+  }
+}

@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Slide SDK demo</title>
+<style>
+  body{font:16px system-ui;margin:1rem;max-width:760px}
+  video{width:48%;background:#000;border-radius:8px}
+  #log{height:160px;overflow:auto;border:1px solid #ccc;padding:.5rem;border-radius:8px;margin:.5rem 0}
+  button,input{font:inherit;padding:.4rem .7rem}
+</style>
+</head>
+<body>
+<h1>Slide SDK demo</h1>
+<p><input id="name" placeholder="Your name" value="Ada"> <input id="room" placeholder="room-code">
+<button id="join">Join</button> <button id="cam" disabled>Camera</button> <button id="mute" disabled>Mute</button> <button id="leave" disabled>Leave</button></p>
+<video id="me" autoplay muted playsinline></video> <video id="them" autoplay playsinline></video>
+<div id="log"></div>
+<p><input id="msg" placeholder="Message" disabled> <button id="send" disabled>Send</button></p>
+
+<script type="module">
+  // After publishing: import from your bundler ("@slideng/sdk"), or from a CDN like this:
+  import { SlideClient } from 'https://esm.sh/@slideng/sdk@next';
+
+  const $ = (id) => document.getElementById(id);
+  const log = (t) => { $('log').append(Object.assign(document.createElement('div'), { textContent: t })); $('log').scrollTop = 1e9; };
+  $('room').value = location.hash.slice(1) || SlideClient.newRoomCode();
+  let slide;
+
+  $('join').onclick = async () => {
+    slide = new SlideClient(); // https://slide.com.ng. Another website? The Slide server needs CORS_ORIGIN set for it.
+    slide.on('chat', (m) => log(`${m.name}: ${m.text}`));
+    slide.on('participant-joined', (p) => log(`${p.name} joined`));
+    slide.on('participant-left', (p) => log(`${p.name} left`));
+    slide.on('track', ({ kind, stream }) => { if (kind === 'camera') $('them').srcObject = stream; });
+    slide.on('local-track', ({ kind, track }) => { if (kind === 'camera') $('me').srcObject = track ? new MediaStream([track]) : null; });
+    slide.on('meeting-ended', (e) => log(e.message));
+    slide.on('error', (e) => log('error: ' + e.message));
+    try {
+      const r = await slide.join({ room: $('room').value, name: $('name').value });
+      log(`Joined ${slide.room}. Share: ${r.inviteLink}`);
+      for (const id of ['cam', 'mute', 'leave', 'msg', 'send']) $(id).disabled = false;
+    } catch (e) { log(e.message); }
+  };
+  $('cam').onclick = () => (slide.isCameraOn ? slide.stopCamera() : slide.startCamera());
+  $('mute').onclick = () => { slide.setMuted(!slide.isMuted); $('mute').textContent = slide.isMuted ? 'Unmute' : 'Mute'; };
+  $('send').onclick = () => { slide.sendChat($('msg').value); $('msg').value = ''; };
+  $('leave').onclick = () => { slide.leave(); location.reload(); };
+</script>
+</body>
+</html>
