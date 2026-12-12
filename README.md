@@ -4,8 +4,10 @@ JavaScript and TypeScript SDK for **[Slide](https://slide.com.ng)** audio and vi
 
 [![npm](https://img.shields.io/npm/v/@slideng/sdk/next?label=npm)](https://www.npmjs.com/package/@slideng/sdk)
 [![License](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](LICENSE)
+[![Live demo](https://img.shields.io/badge/demo-try%20it%20now-0E6B6B)](https://slide.com.ng/js-demo.html)
 
 > **Status:** release candidate `1.0.0-rc.1`. The API may change before `1.0.0`. Please [open an issue](https://github.com/slideng/slide-sdk-js/issues) if something breaks.
+> **Try it live:** [slide.com.ng/js-demo.html](https://slide.com.ng/js-demo.html) — a single-page browser demo of this SDK. Join from a button click (browsers block autoplay until then), open the same link in a second tab or on your phone, and you have a call.
 
 ## Contents
 
@@ -96,6 +98,35 @@ See [`examples/node-bot.mjs`](examples/node-bot.mjs). With CommonJS: `const { Sl
 ### Chat-only (no WebRTC)
 
 In Node, if you omit `webrtc`, the client runs in **signaling-only mode**. It can join, chat, change state, use host controls and send audio clips for the AI notes. There is no audio, video or file sharing. Other participants will see this client as still "connecting", so use `@roamhq/wrtc` for bots that should look present.
+
+## Live demo
+
+**[Open the demo →](https://slide.com.ng/js-demo.html)**
+
+The demo page is a complete, self-contained example built with this SDK. It loads the
+published `@slideng/sdk@next` build from a CDN via an import map, so it always tracks
+the current release candidate with no build step.
+
+What it shows:
+
+- Joining from a button click (satisfies browser autoplay rules)
+- Local camera preview via `local-track`
+- Remote audio (automatic) and remote camera/screen tiles via `track`
+- Chat, raise hand, mute, camera toggle, screen share
+- File send with progress and download
+- Host controls (mute all, end meeting) shown only to the host
+- AI notes on/off toggle and a custom `server` field under **Advanced**
+
+To try a real call:
+
+1. Open the demo on two devices (or two browser profiles — a single browser often
+   shares the microphone/camera between tabs).
+2. Use the same room code on both.
+3. If the two devices are on different networks, the Slide server must have
+   `TURN_SECRET` / `TURN_URLS` configured, otherwise the call may not connect
+   (see [Server requirements](#server-requirements)).
+
+Your own camera preview arrives through the `local-track` event. A complete working page is in [`examples/browser.html`](examples/browser.html) — the same file is hosted live at [slide.com.ng/js-demo.html](https://slide.com.ng/js-demo.html).
 
 ## Concepts
 
